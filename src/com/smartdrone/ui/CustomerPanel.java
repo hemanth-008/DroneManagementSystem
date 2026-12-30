@@ -19,7 +19,6 @@ import javax.swing.JTextField;
 
 class CustomerPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    private final transient DeliveryService service;
     private final JLabel heading = new JLabel();
     private final JComboBox<UiChoice> routes = new JComboBox<UiChoice>();
     private final JTextField weight = new JTextField(18);
@@ -33,7 +32,6 @@ class CustomerPanel extends JPanel {
 
     CustomerPanel(DeliveryService service) {
         super(new BorderLayout(8, 8));
-        this.service = service;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
         add(heading, BorderLayout.NORTH);

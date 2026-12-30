@@ -34,6 +34,16 @@ For a faster demonstration, the run script accepts timing values. The default ti
 
 There are no external libraries or build tools.
 
+## Run in Eclipse
+
+1. Install a JDK 17 or later and Eclipse IDE for Java Developers.
+2. Clone the repository, then in Eclipse choose **File → Import → General → Existing Projects into Workspace**.
+3. Select the cloned project folder and finish the import. Leave **Copy projects into workspace** unchecked to keep the Git checkout in place.
+4. If Eclipse shows an unbound JavaSE-17 library, add your JDK under **Window → Preferences → Java → Installed JREs** and select it for **JavaSE-17** under **Execution Environments**.
+5. Open **Run Configurations → Java Application → Smart Drone** and choose **Run**. You can also right-click `src/com/smartdrone/app/Main.java` and choose **Run As → Java Application**. Set the working directory to the project root if launching manually.
+
+The shared **Smart Drone Tests** launch runs the plain Java test runner. Eclipse builds into the ignored `bin` folder. The application stores its local data in `data` under the project root.
+
 ## Profiles and data
 
 On the first launch the app creates the `admin` and `demo` profiles, two light drones, two medium drones, one heavy drone, and the five requested routes. Select a profile and choose **Open profile**. Use **Register customer** to add a customer with a unique username and a 10-digit phone number.

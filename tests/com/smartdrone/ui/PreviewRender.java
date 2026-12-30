@@ -8,6 +8,7 @@ import java.awt.Container;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
@@ -18,6 +19,7 @@ import javax.swing.SwingUtilities;
 
 public class PreviewRender {
     public static void main(String[] args) throws Exception {
+        Files.createDirectories(Path.of("build"));
         DeliveryService service = new DeliveryService(new DataStore(), null, 2);
         long customer = service.registerCustomer("preview", "1234567890");
         long route = service.addRoute("Kompally", 2);

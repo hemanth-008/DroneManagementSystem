@@ -3,7 +3,6 @@ package com.smartdrone.storage;
 import com.smartdrone.model.Admin;
 import com.smartdrone.model.Customer;
 import com.smartdrone.model.Delivery;
-import com.smartdrone.model.DeliveryStatus;
 import com.smartdrone.model.Drone;
 import com.smartdrone.model.DroneStatus;
 import com.smartdrone.model.HeavyDrone;

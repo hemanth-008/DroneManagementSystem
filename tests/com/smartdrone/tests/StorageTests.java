@@ -13,7 +13,7 @@ import java.nio.file.Path;
 
 public class StorageTests {
     public static void run() throws Exception {
-        Path folder = Files.createTempDirectory(Path.of("build"), "storage-test-");
+        Path folder = Files.createTempDirectory("smart-drone-storage-test-");
         Path file = folder.resolve("state.bin");
         try {
             FileRepository<DataStore> repository = new FileRepository<DataStore>(file);
@@ -55,7 +55,7 @@ public class StorageTests {
             TestRunner.check(fresh.messages.size() == 2, "Corruption reported and fresh data seeded");
             int backups = 0;
             try (DirectoryStream<Path> files = Files.newDirectoryStream(folder, "*.corrupt-*")) {
-                for (Path ignored : files) { backups++; }
+                for (Path backup : files) { if (Files.isRegularFile(backup)) { backups++; } }
             }
             TestRunner.check(backups == 1, "Corrupted file backed up");
         } finally {
