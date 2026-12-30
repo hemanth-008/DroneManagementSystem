@@ -56,6 +56,8 @@ Outbound cost is distance × drain × (1 + 0.5 × weight / capacity). Return cos
 
 The customer sees **DELIVERED** on arrival. The drone remains **BUSY** on its return, then **CHARGING** until it reaches 100%. Only **QUEUED** deliveries can be cancelled. Admin deletion and maintenance actions enforce the requested active-delivery and drone-state restrictions.
 
+In **My Deliveries**, select a row to see the four-stage tracker and outbound progress. Delivery and drone status cells use colors to make their current state easier to scan. Cancelled deliveries display a cancellation message in the tracker.
+
 The admin **Deliveries** tab includes an optional **Pause automatic dispatch** checkbox. This lets the admin hold queued deliveries long enough to select a drone manually. Resume dispatch to process the remaining queue. The pause lasts for the current session and resets on restart.
 
 ## Demo script

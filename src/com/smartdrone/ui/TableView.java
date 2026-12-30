@@ -1,15 +1,21 @@
 package com.smartdrone.ui;
 
+import com.smartdrone.model.DeliveryStatus;
+import com.smartdrone.model.DroneStatus;
 import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Font;
 import java.util.ArrayList;
 import java.util.Objects;
 import java.awt.Component;
 import javax.swing.JProgressBar;
+import javax.swing.SwingConstants;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 
 class TableView extends JPanel {
@@ -28,6 +34,7 @@ class TableView extends JPanel {
         table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
         table.setRowHeight(30);
+        table.setDefaultRenderer(Object.class, new StatusRenderer());
         table.getColumnModel().getColumn(0).setPreferredWidth(70);
         scroll = new JScrollPane(table);
         add(scroll, BorderLayout.CENTER);
@@ -48,6 +55,31 @@ class TableView extends JPanel {
 
     void batteryColumn(int column) {
         table.getColumnModel().getColumn(column).setCellRenderer(new BatteryRenderer());
+    }
+
+    private static class StatusRenderer extends DefaultTableCellRenderer {
+        private static final long serialVersionUID = 1L;
+
+        public Component getTableCellRendererComponent(JTable source, Object value, boolean selected,
+                boolean focus, int row, int column) {
+            super.getTableCellRendererComponent(source, value, selected, focus, row, column);
+            if (value instanceof DeliveryStatus || value instanceof DroneStatus) {
+                setText(StatusPalette.label(value));
+                setHorizontalAlignment(SwingConstants.CENTER);
+                setFont(source.getFont().deriveFont(Font.BOLD, 13f));
+                if (!selected) {
+                    setForeground(StatusPalette.foreground(value));
+                    setBackground(StatusPalette.background(value));
+                }
+            } else {
+                setHorizontalAlignment(SwingConstants.LEADING);
+                if (!selected) {
+                    setForeground(source.getForeground());
+                    setBackground(row % 2 == 1 ? new Color(245, 248, 251) : source.getBackground());
+                }
+            }
+            return this;
+        }
     }
 
     private static class BatteryRenderer extends JProgressBar implements TableCellRenderer {

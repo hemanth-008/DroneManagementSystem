@@ -1,7 +1,6 @@
 package com.smartdrone.ui;
 
 import com.smartdrone.model.Delivery;
-import com.smartdrone.model.DeliveryStatus;
 import com.smartdrone.model.Route;
 import com.smartdrone.service.DeliveryService;
 import com.smartdrone.service.InputValues;
@@ -15,7 +14,6 @@ import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JProgressBar;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 
@@ -28,7 +26,7 @@ class CustomerPanel extends JPanel {
     private final JTextField description = new JTextField(18);
     private final JComboBox<String> filter = new JComboBox<String>(new String[]{"All", "Active", "History"});
     private final TableView table = new TableView(new String[]{"ID", "Destination", "kg", "Description", "Status"});
-    private final JProgressBar progress = new JProgressBar(0, 100);
+    private final DeliveryTracker tracker = new DeliveryTracker();
     private final LiveMapPanel map = new LiveMapPanel();
     private transient Snapshot current = new Snapshot();
     private long customerId;
@@ -63,12 +61,13 @@ class CustomerPanel extends JPanel {
         history.add(top, BorderLayout.NORTH);
         history.add(table, BorderLayout.CENTER);
         JPanel bottom = new JPanel(new BorderLayout(12, 0));
-        progress.setStringPainted(true);
-        bottom.add(progress, BorderLayout.CENTER);
+        bottom.add(tracker, BorderLayout.CENTER);
         JButton cancel = new JButton("Cancel queued delivery");
         cancel.addActionListener(event -> UiSupport.perform(this,
                 () -> service.cancel(customerId, table.selectedId())));
-        bottom.add(cancel, BorderLayout.EAST);
+        JPanel cancelActions = new JPanel(new java.awt.GridBagLayout());
+        cancelActions.add(cancel);
+        bottom.add(cancelActions, BorderLayout.EAST);
         history.add(bottom, BorderLayout.SOUTH);
         table.onSelection(() -> updateProgress());
         filter.addActionListener(event -> renderRows());
@@ -107,15 +106,12 @@ class CustomerPanel extends JPanel {
 
     private void updateProgress() {
         long id = table.selectedId();
-        int percent = 0;
         for (Delivery delivery : current.deliveries) {
             if (delivery.getId() == id) {
-                if (delivery.getStatus() == DeliveryStatus.DELIVERED) { percent = 100; }
-                else if (delivery.getLegTicks() > 0) {
-                    percent = Math.min(100, delivery.getElapsedTicks() * 100 / delivery.getLegTicks());
-                }
+                tracker.setDelivery(delivery);
+                return;
             }
         }
-        progress.setValue(percent);
+        tracker.setDelivery(null);
     }
 }

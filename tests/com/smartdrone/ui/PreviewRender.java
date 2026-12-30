@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 
 public class PreviewRender {
@@ -42,7 +44,25 @@ public class PreviewRender {
             LiveMapPanel map = new LiveMapPanel();
             map.update(snapshot);
             render(map, 1050, 500, Path.of("build", "map-preview.png"));
+            CustomerPanel customerPanel = new CustomerPanel(service);
+            customerPanel.setCustomer(customer, "preview");
+            customerPanel.refresh(snapshot);
+            find(customerPanel, JTabbedPane.class).setSelectedIndex(1);
+            JTable table = find(customerPanel, JTable.class);
+            table.setRowSelectionInterval(0, 0);
+            render(customerPanel, 1050, 700, Path.of("build", "tracker-preview.png"));
         });
+    }
+
+    private static <T extends Component> T find(Container parent, Class<T> type) {
+        for (Component child : parent.getComponents()) {
+            if (type.isInstance(child)) { return type.cast(child); }
+            if (child instanceof Container container) {
+                T result = find(container, type);
+                if (result != null) { return result; }
+            }
+        }
+        return null;
     }
 
     private static void render(JPanel panel, int width, int height, Path file) {

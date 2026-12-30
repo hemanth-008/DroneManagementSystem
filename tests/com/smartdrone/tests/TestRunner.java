@@ -19,6 +19,7 @@ public class TestRunner {
             ServiceTests.run();
             StorageTests.run();
             ConcurrencyTests.run();
+            com.smartdrone.ui.UiTests.run();
         } catch (Exception error) {
             check(false, "Unexpected error: " + error.getMessage());
         }
