@@ -21,6 +21,7 @@ import com.smartdrone.storage.DataStore;
 import com.smartdrone.storage.Repository;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.Locale;
 
@@ -55,10 +56,18 @@ public class DeliveryService {
     public Snapshot snapshot() {
         synchronized (store) {
             Snapshot result = new Snapshot();
-            for (User user : store.users().values()) { result.users.add(user.copy()); }
-            for (Drone drone : store.drones().values()) { result.drones.add(drone.copy()); }
-            for (Route route : store.routes().values()) { result.routes.add(route.copy()); }
-            for (Delivery delivery : store.deliveries().values()) { result.deliveries.add(delivery.copy()); }
+            ArrayList<Long> ids = new ArrayList<Long>(store.users().keySet());
+            Collections.sort(ids);
+            for (Long id : ids) { result.users.add(store.users().get(id).copy()); }
+            ids = new ArrayList<Long>(store.drones().keySet());
+            Collections.sort(ids);
+            for (Long id : ids) { result.drones.add(store.drones().get(id).copy()); }
+            ids = new ArrayList<Long>(store.routes().keySet());
+            Collections.sort(ids);
+            for (Long id : ids) { result.routes.add(store.routes().get(id).copy()); }
+            ids = new ArrayList<Long>(store.deliveries().keySet());
+            Collections.sort(ids);
+            for (Long id : ids) { result.deliveries.add(store.deliveries().get(id).copy()); }
             return result;
         }
     }
