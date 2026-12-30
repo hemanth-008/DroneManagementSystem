@@ -17,13 +17,18 @@ class AdminPanel extends JPanel {
     private final RouteTab routes;
     private final ReportsTab reports = new ReportsTab();
     private final LiveMapPanel map = new LiveMapPanel();
+    private final DashboardCards dashboard = new DashboardCards();
 
     AdminPanel(DeliveryService service) {
         super(new BorderLayout());
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         JLabel title = new JLabel("Administration");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 20f));
-        add(title, BorderLayout.NORTH);
+        JPanel header = new JPanel(new BorderLayout(0, 10));
+        header.add(title, BorderLayout.NORTH);
+        header.add(dashboard, BorderLayout.CENTER);
+        header.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+        add(header, BorderLayout.NORTH);
         drones = new DroneTab(service);
         customers = new CustomerTab(service);
         deliveries = new DeliveryTab(service);
@@ -39,6 +44,7 @@ class AdminPanel extends JPanel {
     }
 
     void refresh(Snapshot snapshot) {
+        dashboard.update(snapshot);
         drones.refresh(snapshot);
         customers.refresh(snapshot);
         deliveries.refresh(snapshot);

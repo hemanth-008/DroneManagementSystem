@@ -1,0 +1,71 @@
+package com.smartdrone.ui;
+
+import com.smartdrone.service.DeliveryService;
+import com.smartdrone.service.Snapshot;
+import com.smartdrone.storage.DataStore;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Path;
+import javax.imageio.ImageIO;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+
+public class PreviewRender {
+    public static void main(String[] args) throws Exception {
+        DeliveryService service = new DeliveryService(new DataStore(), null, 2);
+        long customer = service.registerCustomer("preview", "1234567890");
+        long route = service.addRoute("Kompally", 2);
+        service.addRoute("Suchitra", 3);
+        service.addRoute("Alwal", 4);
+        service.addRoute("Bowenpally", 5);
+        service.addRoute("Medchal", 6);
+        service.addDrone("Light 1", "Light");
+        service.addDrone("Light 2", "Light");
+        service.addDrone("Heavy 1", "Heavy");
+        long first = service.book(customer, route, 1, "Books");
+        long second = service.book(customer, route, 8, "Parcel");
+        service.dispatch();
+        service.startFlight(first);
+        service.startFlight(second);
+        service.flightTick(first);
+        for (int i = 0; i < 4; i++) { service.flightTick(second); }
+        service.book(customer, route, 8, "Waiting");
+        Snapshot snapshot = service.snapshot();
+        SwingUtilities.invokeAndWait(() -> {
+            UiStyle.setReadableFonts();
+            AdminPanel admin = new AdminPanel(service);
+            admin.refresh(snapshot);
+            render(admin, 1050, 700, Path.of("build", "dashboard-preview.png"));
+            LiveMapPanel map = new LiveMapPanel();
+            map.update(snapshot);
+            render(map, 1050, 500, Path.of("build", "map-preview.png"));
+        });
+    }
+
+    private static void render(JPanel panel, int width, int height, Path file) {
+        panel.setSize(width, height);
+        layout(panel);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+        try {
+            panel.printAll(graphics);
+        } finally {
+            graphics.dispose();
+        }
+        try {
+            ImageIO.write(image, "png", file.toFile());
+        } catch (IOException error) {
+            throw new IllegalStateException("Could not write the preview image.", error);
+        }
+    }
+
+    private static void layout(Container container) {
+        container.doLayout();
+        for (Component child : container.getComponents()) {
+            if (child instanceof Container) { layout((Container) child); }
+        }
+    }
+}
