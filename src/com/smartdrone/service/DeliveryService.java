@@ -337,6 +337,13 @@ public class DeliveryService {
         }
     }
 
+    public long droneForDelivery(long id) {
+        synchronized (store) {
+            Delivery delivery = store.deliveries().get(id);
+            return delivery == null ? 0 : delivery.getDroneId();
+        }
+    }
+
     public boolean startFlight(long id) {
         synchronized (store) {
             Delivery delivery = store.deliveries().get(id);
@@ -352,7 +359,8 @@ public class DeliveryService {
             Delivery delivery = store.deliveries().get(id);
             if (delivery == null) { return false; }
             Drone drone = store.drones().get(delivery.getDroneId());
-            if (drone == null || drone.getStatus() != DroneStatus.BUSY) { return false; }
+            if (drone == null || drone.getStatus() != DroneStatus.BUSY
+                    || drone.getDeliveryId() != id) { return false; }
             delivery.advanceTick();
             int tick = delivery.getElapsedTicks();
             int leg = delivery.getLegTicks();

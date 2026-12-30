@@ -6,6 +6,8 @@ import com.smartdrone.model.Drone;
 import com.smartdrone.model.DroneStatus;
 import com.smartdrone.service.DeliveryService;
 import com.smartdrone.service.Snapshot;
+import com.smartdrone.service.Simulation;
+import com.smartdrone.service.SimulationConfig;
 import com.smartdrone.storage.DataStore;
 import java.util.HashMap;
 
@@ -44,7 +46,6 @@ public class ConcurrencyTests {
             long deadline = System.currentTimeMillis() + 15000;
             try {
                 while (System.currentTimeMillis() < deadline) {
-                    service.dispatch();
                     Snapshot view = service.snapshot();
                     HashMap<Long, Long> active = new HashMap<Long, Long>();
                     int delivered = 0;
@@ -58,18 +59,9 @@ public class ConcurrencyTests {
                             }
                         }
                         if (delivery.getStatus() == DeliveryStatus.DELIVERED) { delivered++; }
-                        if (delivery.getStatus() == DeliveryStatus.ASSIGNED) {
-                            service.startFlight(delivery.getId());
-                        }
-                        if (delivery.getStatus() == DeliveryStatus.IN_TRANSIT
-                                || (delivery.getStatus() == DeliveryStatus.DELIVERED
-                                    && delivery.getElapsedTicks() < 2 * delivery.getLegTicks())) {
-                            service.flightTick(delivery.getId());
-                        }
                     }
                     boolean available = true;
                     for (Drone drone : view.drones) {
-                        if (drone.getStatus() == DroneStatus.CHARGING) { service.chargeTick(drone.getId(), 2.5); }
                         if (drone.getStatus() != DroneStatus.AVAILABLE) { available = false; }
                     }
                     if (delivered == 50 && available) {
@@ -85,12 +77,15 @@ public class ConcurrencyTests {
     }
 
     public static void run() throws Exception {
-        DeliveryService service = new DeliveryService(new DataStore(), null, 1);
+        DataStore store = new DataStore();
+        DeliveryService service = new DeliveryService(store, null, 1);
         long customer = service.registerCustomer("tester", "1234567890");
         long route = service.addRoute("Near", 1);
         service.addDrone("Light", "Light");
         service.addDrone("Medium", "Medium");
         service.addDrone("Heavy", "Heavy");
+        Simulation simulationEngine = new Simulation(store, service, new SimulationConfig(1, 1, 100));
+        simulationEngine.start();
         Booker[] tasks = new Booker[5];
         Thread[] threads = new Thread[5];
         FlightProbe probe = new FlightProbe(service);
@@ -108,8 +103,34 @@ public class ConcurrencyTests {
         }
         simulation.join(16000);
         if (simulation.isAlive()) { simulation.interrupt(); simulation.join(); }
+        simulationEngine.stop();
         TestRunner.check(booked && service.snapshot().deliveries.size() == 50, "50 concurrent bookings");
         TestRunner.check(!probe.collision, "No drone has two active flights");
         TestRunner.check(probe.finished, "All concurrent deliveries finish");
+        checkAutomaticQueue();
+    }
+
+    private static void checkAutomaticQueue() throws Exception {
+        DataStore store = new DataStore();
+        DeliveryService service = new DeliveryService(store, null, 1);
+        long customer = service.registerCustomer("queueuser", "1234567890");
+        long route = service.addRoute("Near", 1);
+        service.addDrone("Heavy", "Heavy");
+        long first = service.book(customer, route, 8, "First");
+        long second = service.book(customer, route, 8, "Second");
+        service.dispatch();
+        TestRunner.check(ServiceTests.delivery(service, second).getStatus() == DeliveryStatus.QUEUED,
+                "Second heavy waits for the drone");
+        Simulation simulation = new Simulation(store, service, new SimulationConfig(2, 1, 100));
+        simulation.start();
+        long deadline = System.currentTimeMillis() + 5000;
+        while (System.currentTimeMillis() < deadline
+                && ServiceTests.delivery(service, second).getStatus() != DeliveryStatus.DELIVERED) {
+            Thread.sleep(5);
+        }
+        TestRunner.check(ServiceTests.delivery(service, first).getStatus() == DeliveryStatus.DELIVERED
+                && ServiceTests.delivery(service, second).getStatus() == DeliveryStatus.DELIVERED,
+                "Queued heavy is assigned automatically");
+        simulation.stop();
     }
 }

@@ -1,6 +1,8 @@
 package com.smartdrone.app;
 
 import com.smartdrone.service.DeliveryService;
+import com.smartdrone.service.Simulation;
+import com.smartdrone.service.SimulationConfig;
 import com.smartdrone.storage.DataStore;
 import com.smartdrone.storage.FileRepository;
 import com.smartdrone.storage.StartupResult;
@@ -15,6 +17,17 @@ import javax.swing.UnsupportedLookAndFeelException;
 
 public class Main {
     public static void main(String[] args) {
+        SimulationConfig config;
+        try {
+            int tick = args.length > 0 ? Integer.parseInt(args[0]) : 500;
+            int ticksPerKm = args.length > 1 ? Integer.parseInt(args[1]) : 6;
+            double charge = args.length > 2 ? Double.parseDouble(args[2]) : 2.5;
+            config = new SimulationConfig(tick, ticksPerKm, charge);
+        } catch (IllegalArgumentException error) {
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
+                    "Use positive simulation timing values.", "Invalid timing", JOptionPane.ERROR_MESSAGE));
+            return;
+        }
         FileRepository<DataStore> repository = new FileRepository<DataStore>(Path.of("data", "state.bin"));
         StartupResult startup;
         try {
@@ -25,7 +38,8 @@ public class Main {
                     "Startup failed", JOptionPane.ERROR_MESSAGE));
             return;
         }
-        DeliveryService service = new DeliveryService(startup.store, repository, 6);
+        DeliveryService service = new DeliveryService(startup.store, repository, config.getTicksPerKm());
+        Simulation simulation = new Simulation(startup.store, service, config);
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -33,8 +47,9 @@ public class Main {
                     | UnsupportedLookAndFeelException error) {
                 // The default Swing appearance remains available.
             }
-            MainFrame frame = new MainFrame(service, () -> { });
+            MainFrame frame = new MainFrame(service, () -> simulation.stop());
             frame.setVisible(true);
+            simulation.start();
             for (String message : startup.messages) { frame.showStartupMessage(message); }
         });
     }
