@@ -56,6 +56,7 @@ public class DeliveryService {
     public Snapshot snapshot() {
         synchronized (store) {
             Snapshot result = new Snapshot();
+            result.dispatchPaused = store.isDispatchPaused();
             ArrayList<Long> ids = new ArrayList<Long>(store.users().keySet());
             Collections.sort(ids);
             for (Long id : ids) { result.users.add(store.users().get(id).copy()); }
@@ -108,6 +109,9 @@ public class DeliveryService {
 
     public long addDrone(String name, String type) throws DeliveryException {
         name = validName(name, "Drone name");
+        if (!"Light".equals(type) && !"Medium".equals(type) && !"Heavy".equals(type)) {
+            throw new InvalidInputException("Choose a drone type.");
+        }
         synchronized (store) {
             for (Drone drone : store.drones().values()) {
                 if (drone.getName().equalsIgnoreCase(name)) {
@@ -267,6 +271,7 @@ public class DeliveryService {
 
     public void dispatch() {
         synchronized (store) {
+            if (store.isDispatchPaused()) { return; }
             boolean changedState = false;
             Iterator<Long> iterator = store.queue().iterator();
             while (iterator.hasNext()) {
@@ -293,6 +298,13 @@ public class DeliveryService {
                 }
             }
             if (changedState) { changed(false); }
+        }
+    }
+
+    public void setDispatchPaused(boolean paused) {
+        synchronized (store) {
+            store.setDispatchPaused(paused);
+            changed(true);
         }
     }
 

@@ -111,5 +111,50 @@ public class ServiceTests {
         long waiting = service.book(customer, route, 1, "Maintenance check");
         service.dispatch();
         TestRunner.check(delivery(service, waiting).getDroneId() != heavyId, "Maintenance never assigned");
+        checkQueueOrderAndManualAssignment();
+    }
+
+    private static void checkQueueOrderAndManualAssignment() throws Exception {
+        DataStore store = new DataStore();
+        DeliveryService service = new DeliveryService(store, null, 1);
+        long customer = service.registerCustomer("fairuser", "1234567890");
+        long route = service.addRoute("Near", 1);
+        long heavy = service.addDrone("Heavy", "Heavy");
+        long lightOne = service.addDrone("Light one", "Light");
+        long lightTwo = service.addDrone("Light two", "Light");
+        synchronized (store) {
+            store.drones().get(lightOne).setBattery(80);
+        }
+        service.book(customer, route, 8, "First heavy");
+        service.dispatch();
+        long waiting = service.book(customer, route, 8, "Waiting heavy");
+        long small = service.book(customer, route, 1, "Small");
+        service.dispatch();
+        TestRunner.check(delivery(service, waiting).getStatus() == DeliveryStatus.QUEUED
+                && delivery(service, small).getDroneId() == lightTwo,
+                "Heavy queue entry does not block lighter work; highest battery wins");
+        long manual = service.book(customer, route, 1, "Manual");
+        service.setDispatchPaused(true);
+        service.dispatch();
+        TestRunner.check(delivery(service, manual).getStatus() == DeliveryStatus.QUEUED,
+                "Pause keeps work queued for manual assignment");
+        service.manualAssign(manual, lightOne);
+        service.setDispatchPaused(false);
+        TestRunner.check(delivery(service, manual).getDroneId() == lightOne, "Manual assignment");
+        TestRunner.check(drone(service, heavy).getStatus() == DroneStatus.BUSY, "Heavy remains busy");
+
+        DataStore maintenanceStore = new DataStore();
+        DeliveryService maintenance = new DeliveryService(maintenanceStore, null, 1);
+        long person = maintenance.registerCustomer("maintuser", "1234567890");
+        long destination = maintenance.addRoute("Near", 1);
+        long only = maintenance.addDrone("Only", "Heavy");
+        long queued = maintenance.book(person, destination, 8, "Waiting");
+        maintenance.setMaintenance(only, true);
+        maintenance.dispatch();
+        TestRunner.check(delivery(maintenance, queued).getStatus() == DeliveryStatus.QUEUED,
+                "Maintenance drone cannot take a queued delivery");
+        maintenance.setMaintenance(only, false);
+        maintenance.dispatch();
+        TestRunner.check(delivery(maintenance, queued).getDroneId() == only, "Maintenance can end");
     }
 }

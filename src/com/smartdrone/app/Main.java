@@ -26,7 +26,8 @@ public class Main {
             config = new SimulationConfig(tick, ticksPerKm, charge);
         } catch (IllegalArgumentException error) {
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null,
-                    "Use positive simulation timing values.", "Invalid timing", JOptionPane.ERROR_MESSAGE));
+                    "Use 1–60000 ms, 1–1000 ticks per km and a charge rate above 0 up to 100.",
+                    "Invalid timing", JOptionPane.ERROR_MESSAGE));
             return;
         }
         FileRepository<DataStore> repository = new FileRepository<DataStore>(Path.of("data", "state.bin"));

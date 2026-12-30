@@ -6,8 +6,9 @@ public class SimulationConfig {
     private final double chargePerTick;
 
     public SimulationConfig(int tickMillis, int ticksPerKm, double chargePerTick) {
-        if (tickMillis < 1 || ticksPerKm < 1 || !Double.isFinite(chargePerTick) || chargePerTick <= 0) {
-            throw new IllegalArgumentException("Simulation timing values must be above zero.");
+        if (tickMillis < 1 || tickMillis > 60000 || ticksPerKm < 1 || ticksPerKm > 1000
+                || !Double.isFinite(chargePerTick) || chargePerTick <= 0 || chargePerTick > 100) {
+            throw new IllegalArgumentException("Simulation timing values are outside the supported range.");
         }
         this.tickMillis = tickMillis;
         this.ticksPerKm = ticksPerKm;

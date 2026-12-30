@@ -32,6 +32,12 @@ public class StorageTests {
             service.startFlight(delivery);
             service.flightTick(delivery);
             long drone = ServiceTests.delivery(service, delivery).getDroneId();
+            long completed = service.book(customer, route, 1, "Completed parcel");
+            service.dispatch();
+            service.startFlight(completed);
+            long chargingDrone = ServiceTests.delivery(service, completed).getDroneId();
+            int ticks = ServiceTests.delivery(service, completed).getLegTicks() * 2;
+            for (int i = 0; i < ticks; i++) { service.flightTick(completed); }
             StartupResult second = loader.open(repository);
             DeliveryService restored = new DeliveryService(second.store, repository, 1);
             TestRunner.check(ServiceTests.delivery(restored, delivery).getStatus() == DeliveryStatus.QUEUED,
@@ -40,6 +46,10 @@ public class StorageTests {
                     && ServiceTests.drone(restored, drone).getBattery() == 100,
                     "Busy drone restored at full battery");
             TestRunner.check(restored.snapshot().users.size() == 2, "Reload does not duplicate seed");
+            TestRunner.check(ServiceTests.delivery(restored, completed).getStatus() == DeliveryStatus.DELIVERED
+                    && ServiceTests.drone(restored, chargingDrone).getStatus() == DroneStatus.AVAILABLE
+                    && ServiceTests.drone(restored, chargingDrone).getBattery() == 100,
+                    "Delivered history survives charging recovery");
             Files.writeString(file, "corrupted file");
             StartupResult fresh = loader.open(repository);
             TestRunner.check(fresh.messages.size() == 2, "Corruption reported and fresh data seeded");

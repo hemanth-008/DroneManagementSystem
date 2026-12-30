@@ -17,6 +17,7 @@ public class DataStore implements Serializable {
     private final HashMap<Long, Delivery> deliveries = new HashMap<Long, Delivery>();
     private final LinkedList<Long> queue = new LinkedList<Long>();
     private long nextId = 1;
+    private transient boolean dispatchPaused;
 
     private void requireLock() {
         if (!Thread.holdsLock(this)) {
@@ -30,4 +31,6 @@ public class DataStore implements Serializable {
     public HashMap<Long, Delivery> deliveries() { requireLock(); return deliveries; }
     public Queue<Long> queue() { requireLock(); return queue; }
     public long nextId() { requireLock(); return nextId++; }
+    public boolean isDispatchPaused() { requireLock(); return dispatchPaused; }
+    public void setDispatchPaused(boolean paused) { requireLock(); dispatchPaused = paused; }
 }
