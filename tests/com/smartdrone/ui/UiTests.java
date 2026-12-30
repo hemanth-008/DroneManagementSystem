@@ -2,14 +2,17 @@ package com.smartdrone.ui;
 
 import com.smartdrone.model.Delivery;
 import com.smartdrone.model.DeliveryStatus;
+import com.smartdrone.model.DroneStatus;
 import com.smartdrone.model.LightDrone;
 import com.smartdrone.model.Parcel;
 import com.smartdrone.model.Route;
 import com.smartdrone.tests.TestRunner;
+import com.smartdrone.service.Snapshot;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
 import javax.swing.JProgressBar;
+import javax.swing.JList;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 
@@ -49,6 +52,40 @@ public final class UiTests {
             TestRunner.check(status.getForeground().equals(StatusPalette.GREEN), "Delivered table status is green");
             Component plain = table.prepareRenderer(table.getCellRenderer(1, 1), 1, 1);
             TestRunner.check(plain.getForeground().equals(table.getForeground()), "Status colors do not leak into text cells");
+
+            delivery.resetToQueue();
+            TestRunner.check(LiveMapPanel.flightFraction(delivery) == 0 && !LiveMapPanel.isReturning(delivery),
+                    "Map handles an unassigned delivery");
+            LightDrone drone = new LightDrone(4, "Light 1");
+            delivery.assign(drone, 4);
+            delivery.advanceTick();
+            delivery.advanceTick();
+            TestRunner.check(LiveMapPanel.flightFraction(delivery) == 0.5 && !LiveMapPanel.isReturning(delivery),
+                    "Map shows outbound position");
+            delivery.advanceTick();
+            delivery.advanceTick();
+            TestRunner.check(LiveMapPanel.flightFraction(delivery) == 1 && LiveMapPanel.isReturning(delivery),
+                    "Map detects turnaround at destination");
+            delivery.advanceTick();
+            delivery.advanceTick();
+            TestRunner.check(LiveMapPanel.flightFraction(delivery) == 0.5 && LiveMapPanel.isReturning(delivery),
+                    "Map shows return position");
+            drone.setStatus(DroneStatus.BUSY);
+            drone.setDeliveryId(delivery.getId());
+            Snapshot snapshot = new Snapshot();
+            snapshot.drones.add(drone);
+            snapshot.deliveries.add(delivery);
+            snapshot.routes.add(new Route(3, "Alwal", 4));
+            LiveMapPanel map = new LiveMapPanel();
+            map.update(snapshot);
+            JList<?> fleet = find(map, JList.class);
+            fleet.setSelectedIndex(0);
+            snapshot.drones.set(0, drone.copy());
+            map.update(snapshot);
+            TestRunner.check(fleet.getSelectedIndex() == 0, "Map keeps drone selection during refresh");
+            snapshot.drones.clear();
+            map.update(snapshot);
+            TestRunner.check(fleet.isSelectionEmpty(), "Map clears selection when drone is removed");
         });
     }
 

@@ -58,6 +58,8 @@ The customer sees **DELIVERED** on arrival. The drone remains **BUSY** on its re
 
 In **My Deliveries**, select a row to see the four-stage tracker and outbound progress. Delivery and drone status cells use colors to make their current state easier to scan. Cancelled deliveries display a cancellation message in the tracker.
 
+The **Live Map** shows a schematic view with distance rings and arrows indicating flight direction. Select a drone in the fleet list or click its map marker to highlight its route and see its destination or return status. Use **Show all drones** to clear the selection. Hover over a marker for details.
+
 The admin **Deliveries** tab includes an optional **Pause automatic dispatch** checkbox. This lets the admin hold queued deliveries long enough to select a drone manually. Resume dispatch to process the remaining queue. The pause lasts for the current session and resets on restart.
 
 ## Demo script
