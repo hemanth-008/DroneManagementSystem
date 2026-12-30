@@ -34,6 +34,14 @@ For a faster demonstration, the run script accepts timing values. The default ti
 
 There are no external libraries or build tools.
 
+## Share a portable Windows version
+
+On Windows, install a JDK 17 or later that includes `jpackage`, then run `.\package-windows.ps1` from the project folder in PowerShell. The script creates `dist/SmartDrone-Windows.zip` with the application and a Java runtime for the build machine's architecture.
+
+Copy the ZIP to the other Windows laptop, extract the entire folder to a writable location such as Documents, and open `SmartDrone/SmartDrone.exe`. The other laptop needs no IDE or Java installation. Keep the `app` and `runtime` folders beside the executable. The packaged app saves its own data in the adjacent `data` folder.
+
+The ZIP is generated locally and is excluded from Git. Existing project data is not included. For macOS or Linux, build a separate package on that operating system with `jpackage`.
+
 ## Run in Eclipse
 
 1. Install a JDK 17 or later and Eclipse IDE for Java Developers.

@@ -30,7 +30,8 @@ public class Main {
                     "Invalid timing", JOptionPane.ERROR_MESSAGE));
             return;
         }
-        FileRepository<DataStore> repository = new FileRepository<DataStore>(Path.of("data", "state.bin"));
+        String dataDirectory = System.getProperty("smartdrone.dataDir", "data");
+        FileRepository<DataStore> repository = new FileRepository<DataStore>(Path.of(dataDirectory, "state.bin"));
         StartupResult startup;
         try {
             startup = new StoreLoader().open(repository);
