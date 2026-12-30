@@ -4,6 +4,8 @@ import com.smartdrone.model.User;
 import com.smartdrone.service.Snapshot;
 import java.awt.BorderLayout;
 import java.awt.Font;
+import java.awt.Dimension;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
@@ -17,11 +19,12 @@ class LoginPanel extends JPanel {
     private final JComboBox<UiChoice> profiles = new JComboBox<UiChoice>();
 
     LoginPanel(MainFrame frame) {
-        super(new BorderLayout());
-        setBorder(BorderFactory.createEmptyBorder(40, 60, 40, 60));
+        super(new GridBagLayout());
+        JPanel card = new JPanel(new BorderLayout(0, 18));
+        card.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         JLabel title = new JLabel("Smart Drone Delivery");
         title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
-        add(title, BorderLayout.NORTH);
+        card.add(title, BorderLayout.NORTH);
         JPanel center = new JPanel(new GridLayout(0, 1, 8, 10));
         center.add(new JLabel("Select a local demo profile"));
         center.add(profiles);
@@ -37,7 +40,9 @@ class LoginPanel extends JPanel {
         center.add(register);
         JPanel wrapper = new JPanel(new BorderLayout());
         wrapper.add(center, BorderLayout.NORTH);
-        add(wrapper, BorderLayout.CENTER);
+        wrapper.setPreferredSize(new Dimension(400, 230));
+        card.add(wrapper, BorderLayout.CENTER);
+        add(card);
     }
 
     void refresh(Snapshot snapshot) {

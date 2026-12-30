@@ -3,6 +3,9 @@ package com.smartdrone.ui;
 import com.smartdrone.service.DeliveryService;
 import com.smartdrone.service.Snapshot;
 import java.awt.BorderLayout;
+import java.awt.Font;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 
@@ -17,6 +20,10 @@ class AdminPanel extends JPanel {
 
     AdminPanel(DeliveryService service) {
         super(new BorderLayout());
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        JLabel title = new JLabel("Administration");
+        title.setFont(title.getFont().deriveFont(Font.BOLD, 20f));
+        add(title, BorderLayout.NORTH);
         drones = new DroneTab(service);
         customers = new CustomerTab(service);
         deliveries = new DeliveryTab(service);

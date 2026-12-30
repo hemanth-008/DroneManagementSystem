@@ -2,7 +2,11 @@ package com.smartdrone.ui;
 
 import com.smartdrone.exception.DeliveryException;
 import java.awt.Component;
-import java.awt.GridLayout;
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JComboBox;
@@ -28,13 +32,22 @@ class UiSupport {
     }
 
     static JPanel form(String[] labels, Component[] fields) {
-        JPanel panel = new JPanel(new GridLayout(0, 2, 12, 12));
+        JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(18, 18, 18, 18));
+        GridBagConstraints position = new GridBagConstraints();
+        position.anchor = GridBagConstraints.WEST;
+        position.insets = new Insets(6, 6, 6, 12);
         for (int i = 0; i < labels.length; i++) {
-            panel.add(new JLabel(labels[i]));
-            panel.add(fields[i]);
+            position.gridx = 0;
+            position.gridy = i;
+            panel.add(new JLabel(labels[i]), position);
+            position.gridx = 1;
+            fields[i].setPreferredSize(new Dimension(300, 32));
+            panel.add(fields[i], position);
         }
-        return panel;
+        JPanel wrapper = new JPanel(new BorderLayout());
+        wrapper.add(panel, BorderLayout.WEST);
+        return wrapper;
     }
 
     static long selected(JComboBox<UiChoice> box) {

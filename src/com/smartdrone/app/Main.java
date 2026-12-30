@@ -8,6 +8,7 @@ import com.smartdrone.storage.FileRepository;
 import com.smartdrone.storage.StartupResult;
 import com.smartdrone.storage.StoreLoader;
 import com.smartdrone.ui.MainFrame;
+import com.smartdrone.ui.UiStyle;
 import java.io.IOException;
 import java.nio.file.Path;
 import javax.swing.JOptionPane;
@@ -47,6 +48,7 @@ public class Main {
                     | UnsupportedLookAndFeelException error) {
                 // The default Swing appearance remains available.
             }
+            UiStyle.setReadableFonts();
             MainFrame frame = new MainFrame(service, () -> simulation.stop());
             frame.setVisible(true);
             simulation.start();

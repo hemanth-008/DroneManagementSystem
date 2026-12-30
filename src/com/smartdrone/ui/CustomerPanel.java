@@ -8,6 +8,7 @@ import com.smartdrone.service.InputValues;
 import com.smartdrone.service.Snapshot;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
+import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -36,6 +37,7 @@ class CustomerPanel extends JPanel {
         super(new BorderLayout(8, 8));
         this.service = service;
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        heading.setFont(heading.getFont().deriveFont(Font.BOLD, 20f));
         add(heading, BorderLayout.NORTH);
         JTabbedPane tabs = new JTabbedPane();
         JPanel booking = new JPanel(new BorderLayout());
@@ -50,6 +52,7 @@ class CustomerPanel extends JPanel {
             UiSupport.info(this, "Delivery #" + id + " was booked.");
         }));
         JPanel bookButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bookButtons.setLayout(new FlowLayout(FlowLayout.LEFT, 24, 8));
         bookButtons.add(book);
         booking.add(bookButtons, BorderLayout.CENTER);
         tabs.addTab("New Delivery", booking);

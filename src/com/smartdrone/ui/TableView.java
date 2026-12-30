@@ -27,7 +27,8 @@ class TableView extends JPanel {
         table = new JTable(model);
         table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
-        table.setRowHeight(24);
+        table.setRowHeight(30);
+        table.getColumnModel().getColumn(0).setPreferredWidth(70);
         scroll = new JScrollPane(table);
         add(scroll, BorderLayout.CENTER);
     }
