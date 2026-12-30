@@ -34,6 +34,17 @@ For a faster demonstration, the run script accepts timing values. The default ti
 
 There are no external libraries or build tools.
 
+## Run in IntelliJ on another PC
+
+1. Install Git, IntelliJ IDEA and a JDK 17 or later.
+2. Clone `https://github.com/hemanth-008/DroneManagementSystem.git` and open the cloned folder in IntelliJ.
+3. In **File → Project Structure → Project**, select the installed JDK and set the language level to 17. If prompted, use the same SDK for the module.
+4. Select **Smart Drone** in the run configuration menu and click **Run**. You can also open `src/com/smartdrone/app/Main.java` and run its `main` method.
+
+The shared module marks `src` as source and `tests` as test source. Run configurations use the project root as the working directory. The app creates its local `data` folder on first launch. No PowerShell build step is required for IntelliJ.
+
+The Java study guide is in `SmartDrone-Java-OOP-Study-Guide.docx`.
+
 ## Share a portable Windows version
 
 On Windows, install a JDK 17 or later that includes `jpackage`, then run `.\package-windows.ps1` from the project folder in PowerShell. The script creates `dist/SmartDrone-Windows.zip` with the application and a Java runtime for the build machine's architecture.
